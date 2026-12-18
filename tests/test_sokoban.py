@@ -13,7 +13,7 @@ class SokobanTests(unittest.TestCase):
     def play(self, keys):
         result = subprocess.run(
             [sys.executable, "-B", "yjy.py", "sokoban.yjy"], cwd=ROOT,
-            input="\n".join(keys) + "\n", capture_output=True, encoding="utf-8", timeout=10,
+            input="0\n" + "\n".join(keys) + "\n", capture_output=True, encoding="utf-8", timeout=10,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
@@ -56,6 +56,33 @@ class SokobanTests(unittest.TestCase):
         frames, _ = self.play("wdddsaq")
         self.assertEqual(frames[-2][2], "#  $ +#")
         self.assertEqual(frames[-1][2], "#  $@.#")
+
+
+class LevelTests(unittest.TestCase):
+    def test_shortest_paths_in_yjy(self):
+        sys.path.insert(0, str(ROOT))
+        from solver import solve
+        from yjy import Interpreter, Parser
+        vm = Interpreter()
+        program = Parser((ROOT / "sokoban.yjy").read_text("utf8")).program()
+        vm.run([n for n in program if n.kind == "fn"])
+        for level, length in enumerate((29, 40, 59), 1):
+            with self.subTest(level=level):
+                name = f"level{level}"
+                board = vm.call(name, [], vm.functions[name][1][0])
+                search = solve(board, board["start"])
+                with self.assertRaises(StopIteration) as result:
+                    while True:
+                        next(search)
+                path = result.exception.value
+                self.assertEqual(len(path), length)
+                game = subprocess.run(
+                    [sys.executable, "-B", "yjy.py", "sokoban.yjy"], cwd=ROOT,
+                    input=str(level) + "\n" + "\n".join(path) + "\n",
+                    capture_output=True, encoding="utf-8", timeout=30)
+                self.assertEqual(game.returncode, 0, game.stderr)
+                self.assertIn("全部箱子到位", game.stdout)
+                self.assertNotIn("前方受阻", game.stdout)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,74 @@
 # 关卡坐标从左上角的 (0, 0) 开始，向右、向下为正方向。
-fn levelOne() {
+fn tutorial() {
     return {
+        title: "初入仓库", walls: [],
         width: 7, height: 6,
         goals: [{x: 5, y: 2}, {x: 5, y: 3}],
         start: {
             player: {x: 2, y: 2},
             boxes: [{x: 3, y: 2}, {x: 3, y: 3}]
+        }
+    };
+}
+
+fn level1() {
+    # #########
+    # #   #  .#
+    # # $   # #
+    # #  ##   #
+    # # @  $  #
+    # ### #  .#
+    # #   #####
+    # #########
+    return {
+        title: "迂回仓库",
+        width: 9, height: 8,
+        walls: [{x: 4, y: 1}, {x: 6, y: 2}, {x: 3, y: 3}, {x: 4, y: 3}, {x: 1, y: 5}, {x: 2, y: 5}, {x: 4, y: 5}, {x: 4, y: 6}, {x: 5, y: 6}, {x: 6, y: 6}, {x: 7, y: 6}],
+        goals: [{x: 7, y: 1}, {x: 7, y: 5}],
+        start: {
+            player: {x: 2, y: 4},
+            boxes: [{x: 2, y: 2}, {x: 5, y: 4}]
+        }
+    };
+}
+
+fn level2() {
+    # ##########
+    # #  .#    #
+    # #   # $  #
+    # # #   #  #
+    # #  $$   @#
+    # #  #  ####
+    # #..   ####
+    # ##########
+    return {
+        title: "交错迷宫",
+        width: 10, height: 8,
+        walls: [{x: 4, y: 1}, {x: 4, y: 2}, {x: 2, y: 3}, {x: 6, y: 3}, {x: 3, y: 5}, {x: 6, y: 5}, {x: 7, y: 5}, {x: 8, y: 5}, {x: 6, y: 6}, {x: 7, y: 6}, {x: 8, y: 6}],
+        goals: [{x: 3, y: 1}, {x: 1, y: 6}, {x: 2, y: 6}],
+        start: {
+            player: {x: 8, y: 4},
+            boxes: [{x: 6, y: 2}, {x: 3, y: 4}, {x: 4, y: 4}]
+        }
+    };
+}
+
+fn level3() {
+    # ##########
+    # #...#    #
+    # ##  # $  #
+    # #   $    #
+    # #    # $ #
+    # #   @#   #
+    # ##########
+    return {
+        title: "极限调度",
+        width: 10, height: 7,
+        walls: [{x: 4, y: 1}, {x: 1, y: 2}, {x: 4, y: 2}, {x: 5, y: 4}, {x: 5, y: 5}],
+        goals: [{x: 1, y: 1}, {x: 2, y: 1}, {x: 3, y: 1}],
+        start: {
+            player: {x: 4, y: 5},
+            boxes: [{x: 6, y: 2}, {x: 4, y: 3}, {x: 7, y: 4}]
         }
     };
 }
@@ -23,7 +86,8 @@ fn findCell(cells, point) {
 
 fn isWall(board, point) {
     return point.x <= 0 || point.y <= 0 ||
-           point.x >= board.width - 1 || point.y >= board.height - 1;
+           point.x >= board.width - 1 || point.y >= board.height - 1 ||
+           findCell(board.walls, point) != -1;
 }
 
 fn shifted(point, direction) {
@@ -117,7 +181,7 @@ fn directionFor(key) {
 fn play(board) {
     let current = board.start;
     let history = false;
-    print("推箱子 · 第一关");
+    print("推箱子 · " + board.title);
     print("# 墙  @ 玩家  $ 箱子  . 目标  * 箱子到位  + 玩家在目标上");
     print("W 上  A 左  S 下  D 右  U 撤销  R 重开  Q 退出");
     draw(board, current);
@@ -159,4 +223,27 @@ fn play(board) {
     return true;
 }
 
-play(levelOne());
+fn chooseLevel() {
+    print("1 迂回仓库    2 交错迷宫    3 极限调度    0 教学    Q 退出");
+    while true {
+        let key = read();
+        if key == "1" {
+            return play(level1());
+        }
+        if key == "2" {
+            return play(level2());
+        }
+        if key == "3" {
+            return play(level3());
+        }
+        if key == "0" {
+            return play(tutorial());
+        }
+        if key == "q" || key == "Q" {
+            return false;
+        }
+        print("请输入 0 至 3 选择关卡，或 Q 退出");
+    }
+}
+
+chooseLevel();

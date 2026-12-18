@@ -2,6 +2,7 @@
 from pathlib import Path
 import tkinter as tk
 
+from solver import solve
 from yjy import Interpreter, Parser
 
 BG, PANEL, INK, MUTED = "#101827", "#202e45", "#f4f8ff", "#a4b7d0"
@@ -15,23 +16,63 @@ class Game:
         program = Parser(source).program()
         self.vm = Interpreter()
         self.vm.run([n for n in program if n.kind == "fn"])
-        self.board = self.call("levelOne")
+        self.timer = None
+        self.search = None
+        self.path = ""
         root.title("YJY  ·  推箱子")
         root.resizable(False, False)
-        self.c = tk.Canvas(root, width=806, height=570, bg=BG, highlightthickness=0)
+        self.c = tk.Canvas(root, width=806, height=626, bg=BG, highlightthickness=0)
         self.c.pack()
         root.bind("<KeyPress>", lambda e: self.action(e.keysym.lower()))
-        self.action("r")
+        self.action("1")
 
     def call(self, name, *args):
         return self.vm.call(name, args, self.vm.functions[name][1][0])
 
-    def action(self, key):
+    def advance(self):
+        self.timer = None
+        if self.search is not None:
+            try:
+                count = next(self.search)
+            except StopIteration as result:
+                self.search = None
+                self.path = result.value
+                if not self.path:
+                    self.render("当前局面无解，请撤销或重开")
+                    return
+            else:
+                self.c.itemconfigure("status", text=f"BFS 搜索中 · 已检查 {count:,} 个局面")
+                self.timer = self.c.after(1, self.advance)
+                return
+        key, self.path = self.path[0], self.path[1:]
+        self.action(key, automatic=True)
+        if self.path and not self.won:
+            self.timer = self.c.after(220, self.advance)
+
+    def action(self, key, automatic=False):
         key = ARROWS.get(key, key)
         message = ""
         if key in ("q", "escape"):
             self.c.master.destroy()
             return
+        if key not in ("0","1","2","3","r","u","w","a","s","d","b"):
+            return
+        if not automatic and self.timer is not None:
+            self.c.after_cancel(self.timer)
+            self.timer = self.search = None
+            self.path = ""
+            if key == "b":
+                self.render("已停止演示，可继续手动操作")
+                return
+        if key == "b" and not self.won:
+            self.search = solve(self.board, self.state)
+            self.render("正在计算最短路径…")
+            self.timer = self.c.after(1, self.advance)
+            return
+        if key in ("0","1","2","3"):
+            self.level = key
+            self.board = self.call("tutorial" if key == "0" else "level" + key)
+            key = "r"
         if key == "r":
             self.state = self.board["start"]
             self.history = []
@@ -120,12 +161,24 @@ class Game:
         self.c.configure(cursor="")
         self.label(30,48,"推箱子",32,INK,"w")
         self.label(151,52,"YJY   /   SOKOBAN",14,MINT,"w")
-        self.label(776,49,"第 01 关    ·    初入仓库",17,INK,"e")
-        self.rect(24,94,496,428,PANEL,16)
-        for row in range(self.board["height"]):
-            for col in range(self.board["width"]):
+        for i, name in enumerate(("教学", "迂回仓库", "交错迷宫", "极限调度")):
+            x = 310 + i * 119
+            self.button(x,26,109,f"{i}  {name}",str(i))
+            if self.level == str(i):
+                self.rect(x+16,76,77,3,MINT)
+
+        frame = self.rect(24,94,496,428,PANEL,16)
+        width, height = self.board["width"], self.board["height"]
+        size = min(476 / width, 408 / height)
+        left, top = 272 - width*size/2, 308 - height*size/2
+        for row in range(height):
+            for col in range(width):
                 tile = self.call("tile",self.board,self.state,dict(x=col,y=row))
-                self.tile(34+68*col,104+68*row,tile)
+                self.tile(68*col,68*row,tile)
+        items = self.c.find_all()
+        for item in items[items.index(frame)+1:]:
+            self.c.scale(item,0,0,size/68,size/68)
+            self.c.move(item,left,top)
         self.rect(540,94,242,428,PANEL,16)
         count = sum(box in self.board["goals"] for box in self.state["boxes"])
         for x,title,value in [(604,"移动步数",len(self.history)),(718,"箱子到位",f"{count} / {len(self.board['goals'])}")]:
@@ -139,8 +192,17 @@ class Game:
         self.button(560,448,202,"再玩一次    R" if self.won else "重新开始    R","r")
         if self.won:
             message = f"通关成功！共走了 {len(self.history)} 步"
-        self.label(32,545,message or "把所有木箱推到绿色圆环上",15,MINT if self.won else INK,"w")
-        self.label(774,545,"Esc  退出",13,MUTED,"e")
+        if self.won and self.level != "3":
+            self.button(540,543,242,"进入下一关",str(int(self.level)+1))
+        elif self.won:
+            self.button(540,543,242,"返回第一关","1")
+        else:
+            busy = self.search is not None or self.path
+            self.button(540,543,242,"停止    B" if busy else "BFS 自动求解    B","b")
+            if self.path:
+                message = f"自动演示中 · 剩余 {len(self.path)} 步"
+        self.label(32,555,message or "把所有木箱推到绿色圆环上",15,MINT if self.won else INK,"w",tags="status")
+        self.label(32,586,"0–3  切换关卡     ·     Esc  退出",13,MUTED,"w")
 
 
 if __name__ == "__main__":
