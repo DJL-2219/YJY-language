@@ -1,0 +1,162 @@
+# 关卡坐标从左上角的 (0, 0) 开始，向右、向下为正方向。
+fn levelOne() {
+    return {
+        width: 7, height: 6,
+        goals: [{x: 5, y: 2}, {x: 5, y: 3}],
+        start: {
+            player: {x: 2, y: 2},
+            boxes: [{x: 3, y: 2}, {x: 3, y: 3}]
+        }
+    };
+}
+
+fn findCell(cells, point) {
+    let index = 0;
+    each cells -> cell {
+        if cell.x == point.x && cell.y == point.y {
+            return index;
+        }
+        index = index + 1;
+    }
+    return -1;
+}
+
+fn isWall(board, point) {
+    return point.x <= 0 || point.y <= 0 ||
+           point.x >= board.width - 1 || point.y >= board.height - 1;
+}
+
+fn shifted(point, direction) {
+    return {x: point.x + direction.x, y: point.y + direction.y};
+}
+
+# 受阻时返回原局面。成功时创建新局面，旧坐标始终只读。
+fn tryMove(board, state, direction) {
+    let next = shifted(state.player, direction);
+    if isWall(board, next) {
+        return state;
+    }
+    let index = findCell(state.boxes, next);
+    if index == -1 {
+        return {player: next, boxes: state.boxes};
+    }
+    let beyond = shifted(next, direction);
+    if isWall(board, beyond) || findCell(state.boxes, beyond) != -1 {
+        return state;
+    }
+    let boxes = [];
+    each state.boxes -> box {
+        push(boxes, box);
+    }
+    boxes[index] = beyond;
+    return {player: next, boxes: boxes};
+}
+
+fn won(board, state) {
+    each state.boxes -> box {
+        if findCell(board.goals, box) == -1 {
+            return false;
+        }
+    }
+    return true;
+}
+
+fn tile(board, state, point) {
+    if isWall(board, point) {
+        return "#";
+    }
+    let goal = findCell(board.goals, point) != -1;
+    if state.player.x == point.x && state.player.y == point.y {
+        if goal {
+            return "+";
+        }
+        return "@";
+    }
+    if findCell(state.boxes, point) != -1 {
+        if goal {
+            return "*";
+        }
+        return "$";
+    }
+    if goal {
+        return ".";
+    }
+    return " ";
+}
+
+fn draw(board, state) {
+    let y = 0;
+    while y < board.height {
+        let row = "";
+        let x = 0;
+        while x < board.width {
+            row = row + tile(board, state, {x: x, y: y});
+            x = x + 1;
+        }
+        print(row);
+        y = y + 1;
+    }
+}
+
+fn directionFor(key) {
+    if key == "w" || key == "W" {
+        return {x: 0, y: -1};
+    }
+    if key == "s" || key == "S" {
+        return {x: 0, y: 1};
+    }
+    if key == "a" || key == "A" {
+        return {x: -1, y: 0};
+    }
+    if key == "d" || key == "D" {
+        return {x: 1, y: 0};
+    }
+    return false;
+}
+
+fn play(board) {
+    let current = board.start;
+    let history = false;
+    print("推箱子 · 第一关");
+    print("# 墙  @ 玩家  $ 箱子  . 目标  * 箱子到位  + 玩家在目标上");
+    print("W 上  A 左  S 下  D 右  U 撤销  R 重开  Q 退出");
+    draw(board, current);
+    while !won(board, current) {
+        print("输入一个按键后回车");
+        let key = read();
+        if key == "q" || key == "Q" {
+            return false;
+        }
+        if key == "r" || key == "R" {
+            current = board.start;
+            history = false;
+        } else {
+            if key == "u" || key == "U" {
+                if history == false {
+                    print("没有可撤销的移动");
+                } else {
+                    current = history.state;
+                    history = history.previous;
+                }
+            } else {
+                let direction = directionFor(key);
+                if direction == false {
+                    print("无效指令，请使用 W、A、S、D、U、R 或 Q");
+                } else {
+                    let next = tryMove(board, current, direction);
+                    if next == current {
+                        print("前方受阻");
+                    } else {
+                        history = {state: current, previous: history};
+                        current = next;
+                    }
+                }
+            }
+        }
+        draw(board, current);
+    }
+    print("全部箱子到位，通关！");
+    return true;
+}
+
+play(levelOne());
