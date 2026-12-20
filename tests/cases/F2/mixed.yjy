@@ -1,0 +1,8 @@
+# {"stdout":"1\nx\ntrue\n0\n7\n"}
+let a = [1, "x", true, [], {}];
+print(a[0]);
+print(a[1]);
+print(a[2]);
+print(len(a[3]));
+a[4] = 7;
+print(a[len(a)-1]);

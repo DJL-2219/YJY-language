@@ -1,0 +1,6 @@
+# {"stdout":"120\n"}
+print(f(5));
+fn f(n) {
+    if n == 0 { return 1; }
+    return n * f(n-1);
+}

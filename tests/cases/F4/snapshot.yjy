@@ -1,0 +1,8 @@
+# {"stdout":"1\n2\n4\n"}
+let a = [1,2];
+each a -> x {
+    print(x);
+    a[1] = 9;
+    push(a, 0);
+}
+print(len(a));

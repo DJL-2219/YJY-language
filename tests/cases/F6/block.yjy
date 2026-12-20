@@ -1,0 +1,2 @@
+# {"stdout":"","line":3,"error":"此处需要语句，实际为 EOF"}
+if true {

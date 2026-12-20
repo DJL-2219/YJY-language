@@ -1,0 +1,3 @@
+# {"stdout":"","line":2,"error":"read 需要 0 个参数，收到 1 个"}
+read(0);
+print("UNREACHABLE");

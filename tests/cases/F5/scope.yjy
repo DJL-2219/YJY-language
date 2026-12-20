@@ -1,0 +1,8 @@
+# {"stdout":"3\nfalse\n2\n"}
+let x = 1;
+fn f() {
+    x = 2;
+    if true { let x = 3; print(x); }
+}
+print(f());
+print(x);

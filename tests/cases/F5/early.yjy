@@ -1,0 +1,9 @@
+# {"stdout":"4\n0\n"}
+fn find(a) {
+    each a -> x {
+        while x > 0 { return x; }
+    }
+    return 0;
+}
+print(find([0,4,5]));
+print(find([]));

@@ -1,0 +1,5 @@
+# {"stdout":"6\n"}
+let _a2 = 1; # inline
+let A = 2;
+let a = 3;
+print(_a2 + A + a);

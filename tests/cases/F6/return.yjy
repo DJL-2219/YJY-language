@@ -1,0 +1,3 @@
+# {"stdout":"","line":2,"error":"函数外不能执行 return"}
+return true;
+print("UNREACHABLE");

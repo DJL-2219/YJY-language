@@ -1,0 +1,5 @@
+# {"stdout":"1\n2\n3\n4\n3\n1\n"}
+fn mark(n) { print(n); return n; }
+fn sub(a,b) { return a-b; }
+print(mark(1) + mark(2));
+print(sub(mark(4), mark(3)));

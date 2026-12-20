@@ -1,0 +1,11 @@
+# {"stdout":"5\n5\n"}
+fn edit(a,r) {
+    push(a, r);
+    r.x = 5;
+    a = [];
+}
+let a = [];
+let r = {x:0};
+edit(a,r);
+print(a[0].x);
+print(r.x);

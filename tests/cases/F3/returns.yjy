@@ -1,0 +1,5 @@
+# {"stdout":"true\n7\ntrue\n1\n"}
+let a = [];
+print(push(a,7));
+print(print(a[0]));
+print(len(a));

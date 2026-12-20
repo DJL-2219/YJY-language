@@ -1,0 +1,4 @@
+# {"stdout":"0\n a b \nend\n","stdin":"\n a b \nend"}
+print(len(read()));
+print(read());
+print(read());

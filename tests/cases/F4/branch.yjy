@@ -1,0 +1,7 @@
+# {"stdout":"2\n0\n"}
+let n = 2;
+while n > 0 {
+    let old = n;
+    if n == 2 { print(n); } else { print(0); }
+    n = old - 1;
+}

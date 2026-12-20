@@ -1,0 +1,5 @@
+# {"stdout":"10\n"}
+let x = 8;
+fn get() { return x; }
+fn f(x) { return get() + x; }
+print(f(2));

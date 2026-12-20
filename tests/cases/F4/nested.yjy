@@ -1,0 +1,4 @@
+# {"stdout":"13\n14\n23\n24\n"}
+each [1,2] -> a {
+    each [3,4] -> b { print(a*10+b); }
+}

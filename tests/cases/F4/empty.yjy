@@ -1,0 +1,4 @@
+# {"stdout":""}
+each [] -> x { print(x); }
+while false { print(1); }
+if false { print(2); }

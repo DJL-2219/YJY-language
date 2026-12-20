@@ -1,0 +1,4 @@
+# {"stdout":"9\n"}
+let	x =
+  9;
+print ( x ) ;

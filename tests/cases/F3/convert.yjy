@@ -1,0 +1,5 @@
+# {"stdout":"0\n123\n-3\n0\n"}
+print(int("-0"));
+print(int("00123"));
+print(int("-003"));
+print(len(""));

@@ -1,0 +1,5 @@
+# {"stdout":"2\n","line":4,"error":"下标 0 越界"}
+print(2);
+let a = [];
+print(a[0]);
+print("UNREACHABLE");

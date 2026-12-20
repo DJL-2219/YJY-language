@@ -1,0 +1,7 @@
+# {"stdout":"false\ntrue\nfalse\ntrue\ntrue\ntrue\n"}
+print(false && missing);
+print(true || missing);
+print(true && false);
+print(false || true);
+print(true || false && false);
+print(1 + 2 < 4 == true && !false);

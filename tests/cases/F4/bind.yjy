@@ -1,0 +1,8 @@
+# {"stdout":"1\n2\n9\n"}
+let x = 9;
+each [1,2] -> x {
+    let copy = x;
+    x = 0;
+    print(copy);
+}
+print(x);

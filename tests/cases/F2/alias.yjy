@@ -1,0 +1,8 @@
+# {"stdout":"4\nfalse\n"}
+let a = [{n: 1}];
+let b = a[0];
+b.n = 4;
+print(a[0].n);
+let c = a;
+c[0] = false;
+print(a[0]);

@@ -1,0 +1,5 @@
+# {"stdout":"林🌱!\n2\n-8\n","stdin":"林🌱\n-8\n"}
+let s = read();
+print(s + "!");
+print(len(s));
+print(int(read()));

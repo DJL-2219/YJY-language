@@ -1,0 +1,8 @@
+# {"stdout":"1\n7\n0\n"}
+let a = [{x:1},{x:2}];
+each a -> item {
+    print(item.x);
+    a[1].x = 7;
+    item.x = 0;
+}
+print(a[0].x);

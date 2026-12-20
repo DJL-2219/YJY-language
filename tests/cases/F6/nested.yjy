@@ -1,0 +1,6 @@
+# {"stdout":"","line":3,"error":"除数为零"}
+fn f() {
+    print(1/0);
+}
+f();
+print("UNREACHABLE");
