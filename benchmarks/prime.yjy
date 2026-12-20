@@ -1,0 +1,14 @@
+let n = int(read());
+let count = 0;
+let x = 2;
+while x <= n {
+    let d = 2;
+    while d * d <= x && x % d != 0 {
+        d = d + 1;
+    }
+    if d * d > x {
+        count = count + 1;
+    }
+    x = x + 1;
+}
+print(count);

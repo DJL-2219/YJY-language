@@ -1,0 +1,23 @@
+let n = int(read());
+let a = [];
+let i = n;
+while i > 0 {
+    push(a, i);
+    i = i - 1;
+}
+let end = n - 1;
+while end > 0 {
+    let j = 0;
+    while j < end {
+        if a[j] > a[j + 1] {
+            let tmp = a[j];
+            a[j] = a[j + 1];
+            a[j + 1] = tmp;
+        }
+        j = j + 1;
+    }
+    end = end - 1;
+}
+each a -> value {
+    print(value);
+}
