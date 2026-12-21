@@ -1,0 +1,4 @@
+interface:
+  display_name: "YJY 脚本开发"
+  short_description: "编写、调试和验证本项目 YJY v0.1 脚本与黑盒测试用例"
+  default_prompt: "使用 $yjy 编写并验证一个 YJY 程序。"

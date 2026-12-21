@@ -1,0 +1,9 @@
+let boxes = [{x: 2, y: 1}];
+let alias = boxes;
+let saved = [];
+each boxes -> box {
+    push(saved, {x: box.x, y: box.y});
+}
+alias[0].x = 9;
+print(boxes[0].x);
+print(saved[0].x);

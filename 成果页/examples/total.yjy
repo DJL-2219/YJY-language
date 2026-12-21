@@ -1,0 +1,18 @@
+fn total(values) {
+    let sum = 0;
+    each values -> value {
+        sum = sum + value;
+    }
+    return sum;
+}
+
+let n = int(read());
+let values = [];
+while len(values) < n {
+    push(values, int(read()));
+}
+if n < 0 {
+    print("invalid count");
+} else {
+    print(total(values));
+}
